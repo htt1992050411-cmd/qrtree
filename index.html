@@ -1,0 +1,1998 @@
+<!doctype html>
+<html lang="zh-CN" data-app="four-seasons-voxel" data-season="winter">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#eff6f7">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23166250' d='M13 4h6v5h4v5h-3v2h6v5h3v5H3v-5h3v-5h6v-2H9V9h4z'/%3E%3Cpath fill='%23edb435' d='M14 1h4v5h-4zM13 26h6v5h-6z'/%3E%3C/svg%3E">
+<title>二维码圣诞树</title>
+<style>
+:root{--ink:#1e3536;--hint:#53696b;--bg:#e8f1f5;--haze:#fffcf4;--accent:#185d51;--tint:#d8eee7;--tag:#ffdf80;--paper:#ffffffed;--stroke:#dbe4e4;--unit:clamp(13px,min(1.73vh,1.38vw),24px);font-family:"PingFang SC","Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif;color:var(--ink);font-size:var(--unit);color-scheme:light}
+:root[data-season=spring]{--bg:#f9e6eb;--haze:#fffdf5;--accent:#aa4167;--tint:#fbe3ec}
+:root[data-season=summer]{--bg:#e3f2e3;--haze:#fffef1;--accent:#287349;--tint:#d8f1df}
+:root[data-season=autumn]{--bg:#faead4;--haze:#fffdf4;--accent:#a5581e;--tint:#f8e6d0}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;min-height:100%;overflow-x:hidden}
+body{background:radial-gradient(ellipse 60% 79% at 50% 45%,var(--haze) 0%,#ffffff72 56%,transparent 100%),var(--bg);height:100vh;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;isolation:isolate;-webkit-tap-highlight-color:transparent}
+header{display:flex;align-items:center;gap:.65rem;padding:max(env(safe-area-inset-top),1.75rem) 3.15vw .12rem;position:relative;pointer-events:none;user-select:none}
+#mark{height:2.25rem;width:2.25rem;flex:none}
+h1{font-size:1.52rem;letter-spacing:.025em;line-height:1.2;font-weight:900;margin:0;white-space:nowrap}
+.tag{line-height:1;padding:.45em .65em .48em;border-radius:.5em;background:var(--tag);font-weight:800;letter-spacing:.055em;white-space:nowrap;font-size:.78rem;transform:rotate(-4deg);margin-left:.12rem;color:#493d22}
+button,input{margin:0;font:inherit;color:inherit;border:0;background:none;padding:0;border-radius:.78rem;min-width:0}
+button{cursor:pointer;touch-action:manipulation;user-select:none;display:inline-flex;align-items:center;justify-content:center;gap:.43em;white-space:nowrap;line-height:1.2;transition:transform .14s,background-color .14s}
+button:active:not(#scene){transform:translateY(1px) scale(.97)}
+button:focus-visible,.field:focus-within{outline:2px solid var(--accent);outline-offset:3px}
+#scene{position:relative;margin:0 auto;display:block;min-height:0;height:100%;width:min(100%,90vh);cursor:pointer;border-radius:2rem;outline-offset:-4px}
+canvas{display:block;pointer-events:none;width:100%;height:100%;position:absolute;inset:0}
+#snow{z-index:-1;position:fixed}
+footer{justify-self:center;display:flex;flex-direction:column;align-items:center;width:min(calc(100% - 32px),47.5rem);gap:1rem;padding:.3rem 0 max(2.1rem,env(safe-area-inset-bottom));position:relative}
+#hint,#note{display:flex;align-items:center;justify-content:center;gap:.45em;font-weight:500;color:var(--hint);font-size:.86rem;line-height:1.5;min-height:1.6em;margin:0;letter-spacing:.02em;white-space:nowrap}
+#hint svg{width:1.18em;height:1.18em;transform:rotate(-9deg)}
+#note{position:absolute;top:.3rem;left:50%;transform:translateX(-50%);color:var(--accent);font-weight:700}
+#note:empty{display:none}footer:has(#note:not(:empty)) #hint{visibility:hidden}
+.dock{width:100%;padding:.56rem;display:flex;align-items:center;gap:.58rem;background:var(--paper);border-radius:1.46rem;box-shadow:0 .75rem 2rem #314c5a10,0 .18rem .45rem #314c5a09,inset 0 0 0 1px #fff}
+.field,nav{display:flex;align-items:center}
+.field{height:2.95rem;flex:1;min-width:0;background:#f3f6f6;border-radius:.98rem;color:var(--hint);padding:0 .32rem 0 .92rem;gap:.58rem}
+.field svg,nav svg,#copy svg{height:1.24em;width:1.24em;flex:none}
+input{min-width:0;flex:1;color:var(--ink);font-family:ui-monospace,Consolas,monospace;font-size:.88rem;outline:none;height:100%;line-height:1.3;border-radius:0}
+#apply{width:2.23rem;height:2.23rem;flex:none;border-radius:.74rem}
+#apply:hover,.field:focus-within #apply{background:white;color:var(--accent)}
+nav{gap:.18rem}
+nav button,#copy{height:2.95rem;font-size:.9rem;font-weight:700;padding:0 .8rem;border-radius:.94rem}
+nav button:hover{background:#f3f6f6}nav button[aria-pressed=true]{background:var(--tint);color:var(--accent)}
+#copy{color:#fff;background:var(--ink);padding:0 1.1rem}#copy:hover{background:var(--accent)}
+@media(orientation:portrait),(max-width:680px){
+ :root{--unit:clamp(13px,min(3.63vw,2.1vh),38px)}
+ body{grid-template-rows:auto minmax(0,1fr) auto}
+ header{padding:max(env(safe-area-inset-top),2.1rem) 6vw .58rem;gap:.48rem}
+ h1{font-size:1.37rem}#mark{width:2rem;height:2rem}
+ footer{width:min(89%,28rem);gap:1.23rem;padding-bottom:max(8vh,calc(env(safe-area-inset-bottom) + 1.2rem))}
+ #scene{max-height:113vw;align-self:center}
+ .dock{flex-wrap:wrap;padding:.61rem;gap:.53rem}
+ .field{flex:1 0 100%;height:3.05rem}input{font-size:.92rem}
+ nav{flex:1;justify-content:space-between}nav button{flex:1;padding:0 .34rem;gap:.26rem}
+ nav button,#copy{height:2.92rem;font-size:.9rem}#copy{padding:0 .82rem;gap:.3rem}
+}
+@media(max-width:355px){footer{width:calc(100% - 32px)}nav button{padding:0 .21rem}#copy{padding:0 .65rem}#copy svg{display:none}}
+@media(max-height:540px){:root{--unit:12px}header{padding-top:1rem}footer{gap:.35rem;padding-bottom:max(.6rem,env(safe-area-inset-bottom))}.field,nav button,#copy{height:2.6rem}}
+@media(orientation:landscape) and (max-width:680px){footer{width:calc(100% - 32px)}.dock{flex-wrap:nowrap}.field{flex:1}nav{flex:none}nav button{padding:0 .45rem}}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<header>
+<svg id="mark" viewBox="0 0 32 32" aria-hidden="true" shape-rendering="crispEdges"><path fill="#985831" d="M13 23h6v7h-6z"/><path fill="var(--accent)" d="M13 6h6v4h4v5h-3v2h5v4h4v5H3v-5h4v-4h5v-2H9v-5h4z"/><path fill="#57b88d" d="M13 10h4v4h-4zM7 18h5v3H7zM3 22h5v4H3z"/><path fill="#f1b138" d="M15 0h3v3h3v2h-3v3h-3V5h-3V3h3zM12 21h3v3h-3z"/><path fill="#f36953" d="M19 13h3v3h-3zM22 20h3v3h-3z"/></svg>
+<h1>二维码圣诞树</h1><span class="tag">方块酱</span>
+</header>
+<button id="scene" type="button" aria-label="俯看二维码" aria-pressed="false"><canvas id="world" aria-hidden="true"></canvas></button>
+<footer>
+<p id="hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 5 4 16 3-6 5 5 3-3-5-5 6-3Z"/><path d="M3 11H1M11 3V1M3 3 1 1"/></svg><span>点一下树，看看它的二维码（或按空格）</span></p>
+<p id="note" role="status" aria-live="polite"></p>
+<div class="dock">
+<form id="edit" class="field" autocomplete="off">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m14 4 1-1a4.6 4.6 0 0 1 6.5 6.5L17 14a4.6 4.6 0 0 1-6.4 0M10 20l-1 1a4.6 4.6 0 0 1-6.5-6.5L7 10a4.6 4.6 0 0 1 6.4 0"/></svg>
+<input id="url" type="text" inputmode="url" enterkeyhint="done" spellcheck="false" autocapitalize="off" aria-label="二维码链接，输入后按回车更新" placeholder="粘贴链接，按回车生成">
+<button id="apply" type="submit" title="更新二维码" aria-label="更新二维码"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 5v8H4m5-5-5 5 5 5"/></svg></button>
+</form>
+<nav aria-label="选择季节">
+<button data-s="winter" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="#298499" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20M3.34 7l17.32 10M3.34 17 20.66 7M9 4l3 3 3-3M9 20l3-3 3 3M4 10l4-1-1-4m10 14-1-4 4-1M4 14l4 1-1 4m10-14-1 4 4 1"/></svg>冬</button>
+<button data-s="spring" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#e8839f" d="M12 7C8-2 0 6 7 11c-10 .4-4 12 3 6 .3 10 12 5 7-2 10 1 6-12-2-7C18-1 7 0 12 7Z"/><circle fill="#ffea98" cx="12" cy="12" r="3.1"/></svg>春</button>
+<button data-s="summer" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="#349660" stroke-linecap="round" stroke-width="2" aria-hidden="true"><path fill="#74be65" d="M20 3C16 6 4 3 4 13c0 8 16 10 16-10Z"/><path d="M3 21 15 10"/></svg>夏</button>
+<button data-s="autumn" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#df7c38" d="M12 1 9 7 6 5l1 6-5-2 1.5 4L1 14l6 4-1 2 6-1 6 1-1-2 6-4-2.5-1L22 9l-5 2 1-6-3 2z"/><path stroke="#a85323" d="M12 11v12" stroke-width="1.7"/></svg>秋</button>
+</nav>
+<button id="copy" type="button" title="复制二维码里的链接"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M5 16H4q-1 0-1-2V5q0-2 2-2h9q2 0 2 2"/></svg>复制链接</button>
+</div>
+</footer>
+<script>
+/* QRCode for JavaScript, vendored from qrcode-terminal; CommonJS wrappers adapted for an offline browser.
+MIT License
+Copyright (c) 2009 Kazuhiko Arase
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      "License" shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      "Licensor" shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      "Legal Entity" shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      "control" means (i) the power, direct or indirect, to cause the
+      direction or management of such entity, whether by contract or
+      otherwise, or (ii) ownership of fifty percent (50%) or more of the
+      outstanding shares, or (iii) beneficial ownership of such entity.
+
+      "You" (or "Your") shall mean an individual or Legal Entity
+      exercising permissions granted by this License.
+
+      "Source" form shall mean the preferred form for making modifications,
+      including but not limited to software source code, documentation
+      source, and configuration files.
+
+      "Object" form shall mean any form resulting from mechanical
+      transformation or translation of a Source form, including but
+      not limited to compiled object code, generated documentation,
+      and conversions to other media types.
+
+      "Work" shall mean the work of authorship, whether in Source or
+      Object form, made available under the License, as indicated by a
+      copyright notice that is included in or attached to the work
+      (an example is provided in the Appendix below).
+
+      "Derivative Works" shall mean any work, whether in Source or Object
+      form, that is based on (or derived from) the Work and for which the
+      editorial revisions, annotations, elaborations, or other modifications
+      represent, as a whole, an original work of authorship. For the purposes
+      of this License, Derivative Works shall not include works that remain
+      separable from, or merely link (or bind by name) to the interfaces of,
+      the Work and Derivative Works thereof.
+
+      "Contribution" shall mean any work of authorship, including
+      the original version of the Work and any modifications or additions
+      to that Work or Derivative Works thereof, that is intentionally
+      submitted to Licensor for inclusion in the Work by the copyright owner
+      or by an individual or Legal Entity authorized to submit on behalf of
+      the copyright owner. For the purposes of this definition, "submitted"
+      means any form of electronic, verbal, or written communication sent
+      to the Licensor or its representatives, including but not limited to
+      communication on electronic mailing lists, source code control systems,
+      and issue tracking systems that are managed by, or on behalf of, the
+      Licensor for the purpose of discussing and improving the Work, but
+      excluding communication that is conspicuously marked or otherwise
+      designated in writing by the copyright owner as "Not a Contribution."
+
+      "Contributor" shall mean Licensor and any individual or Legal Entity
+      on behalf of whom a Contribution has been received by Licensor and
+      subsequently incorporated within the Work.
+
+   2. Grant of Copyright License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      copyright license to reproduce, prepare Derivative Works of,
+      publicly display, publicly perform, sublicense, and distribute the
+      Work and such Derivative Works in Source or Object form.
+
+   3. Grant of Patent License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      (except as stated in this section) patent license to make, have made,
+      use, offer to sell, sell, import, and otherwise transfer the Work,
+      where such license applies only to those patent claims licensable
+      by such Contributor that are necessarily infringed by their
+      Contribution(s) alone or by combination of their Contribution(s)
+      with the Work to which such Contribution(s) was submitted. If You
+      institute patent litigation against any entity (including a
+      cross-claim or counterclaim in a lawsuit) alleging that the Work
+      or a Contribution incorporated within the Work constitutes direct
+      or contributory patent infringement, then any patent licenses
+      granted to You under this License for that Work shall terminate
+      as of the date such litigation is filed.
+
+   4. Redistribution. You may reproduce and distribute copies of the
+      Work or Derivative Works thereof in any medium, with or without
+      modifications, and in Source or Object form, provided that You
+      meet the following conditions:
+
+      (a) You must give any other recipients of the Work or
+          Derivative Works a copy of this License; and
+
+      (b) You must cause any modified files to carry prominent notices
+          stating that You changed the files; and
+
+      (c) You must retain, in the Source form of any Derivative Works
+          that You distribute, all copyright, patent, trademark, and
+          attribution notices from the Source form of the Work,
+          excluding those notices that do not pertain to any part of
+          the Derivative Works; and
+
+      (d) If the Work includes a "NOTICE" text file as part of its
+          distribution, then any Derivative Works that You distribute must
+          include a readable copy of the attribution notices contained
+          within such NOTICE file, excluding those notices that do not
+          pertain to any part of the Derivative Works, in at least one
+          of the following places: within a NOTICE text file distributed
+          as part of the Derivative Works; within the Source form or
+          documentation, if provided along with the Derivative Works; or,
+          within a display generated by the Derivative Works, if and
+          wherever such third-party notices normally appear. The contents
+          of the NOTICE file are for informational purposes only and
+          do not modify the License. You may add Your own attribution
+          notices within Derivative Works that You distribute, alongside
+          or as an addendum to the NOTICE text from the Work, provided
+          that such additional attribution notices cannot be construed
+          as modifying the License.
+
+      You may add Your own copyright statement to Your modifications and
+      may provide additional or different license terms and conditions
+      for use, reproduction, or distribution of Your modifications, or
+      for any such Derivative Works as a whole, provided Your use,
+      reproduction, and distribution of the Work otherwise complies with
+      the conditions stated in this License.
+
+   5. Submission of Contributions. Unless You explicitly state otherwise,
+      any Contribution intentionally submitted for inclusion in the Work
+      by You to the Licensor shall be under the terms and conditions of
+      this License, without any additional terms or conditions.
+      Notwithstanding the above, nothing herein shall supersede or modify
+      the terms of any separate license agreement you may have executed
+      with Licensor regarding such Contributions.
+
+   6. Trademarks. This License does not grant permission to use the trade
+      names, trademarks, service marks, or product names of the Licensor,
+      except as required for reasonable and customary use in describing the
+      origin of the Work and reproducing the content of the NOTICE file.
+
+   7. Disclaimer of Warranty. Unless required by applicable law or
+      agreed to in writing, Licensor provides the Work (and each
+      Contributor provides its Contributions) on an "AS IS" BASIS,
+      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+      implied, including, without limitation, any warranties or conditions
+      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+      PARTICULAR PURPOSE. You are solely responsible for determining the
+      appropriateness of using or redistributing the Work and assume any
+      risks associated with Your exercise of permissions under this License.
+
+   8. Limitation of Liability. In no event and under no legal theory,
+      whether in tort (including negligence), contract, or otherwise,
+      unless required by applicable law (such as deliberate and grossly
+      negligent acts) or agreed to in writing, shall any Contributor be
+      liable to You for damages, including any direct, indirect, special,
+      incidental, or consequential damages of any character arising as a
+      result of this License or out of the use or inability to use the
+      Work (including but not limited to damages for loss of goodwill,
+      work stoppage, computer failure or malfunction, or any and all
+      other commercial damages or losses), even if such Contributor
+      has been advised of the possibility of such damages.
+
+   9. Accepting Warranty or Additional Liability. While redistributing
+      the Work or Derivative Works thereof, You may choose to offer,
+      and charge a fee for, acceptance of support, warranty, indemnity,
+      or other liability obligations and/or rights consistent with this
+      License. However, in accepting such obligations, You may act only
+      on Your own behalf and on Your sole responsibility, not on behalf
+      of any other Contributor, and only if You agree to indemnify,
+      defend, and hold each Contributor harmless for any liability
+      incurred by, or claims asserted against, such Contributor by reason
+      of your accepting any such warranty or additional liability.
+
+   END OF TERMS AND CONDITIONS
+
+   APPENDIX: How to apply the Apache License to your work.
+
+      To apply the Apache License to your work, attach the following
+      boilerplate notice, with the fields enclosed by brackets "[]"
+      replaced with your own identifying information. (Don't include
+      the brackets!)  The text should be enclosed in the appropriate
+      comment syntax for the file format. We also recommend that a
+      file or class name and description of purpose be included on the
+      same "printed page" as the copyright notice for easier
+      identification within third-party archives.
+
+   Copyright [yyyy] [name of copyright owner]
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+
+==============================================================
+This product also include the following software:
+==============================================================
+
+ QRCode for JavaScript
+
+ Copyright (c) 2009 Kazuhiko Arase
+
+ URL: http://www.d-project.com/
+
+ Licensed under the MIT license:
+   http://www.opensource.org/licenses/mit-license.php
+
+ The word "QR Code" is registered trademark of 
+ DENSO WAVE INCORPORATED
+   http://www.denso-wave.com/qrcode/faqpatent-e.html
+
+Located in ./vendor/QRCode
+- project has been modified to work in Node and some refactoring was done for code cleanup
+*/
+const Encoder = (() => {
+const QRMode = (() => {
+return {
+    MODE_NUMBER :       1 << 0,
+    MODE_ALPHA_NUM :    1 << 1,
+    MODE_8BIT_BYTE :    1 << 2,
+    MODE_KANJI :        1 << 3
+};
+
+})();
+const QRErrorCorrectLevel = (() => {
+return {
+	L : 1,
+	M : 0,
+	Q : 3,
+	H : 2
+};
+
+
+})();
+const QRMaskPattern = (() => {
+return {
+	PATTERN000 : 0,
+	PATTERN001 : 1,
+	PATTERN010 : 2,
+	PATTERN011 : 3,
+	PATTERN100 : 4,
+	PATTERN101 : 5,
+	PATTERN110 : 6,
+	PATTERN111 : 7
+};
+
+})();
+const QRMath = (() => {
+var QRMath = {
+
+	glog : function(n) {
+	
+		if (n < 1) {
+			throw new Error("glog(" + n + ")");
+		}
+		
+		return QRMath.LOG_TABLE[n];
+	},
+	
+	gexp : function(n) {
+	
+		while (n < 0) {
+			n += 255;
+		}
+	
+		while (n >= 256) {
+			n -= 255;
+		}
+	
+		return QRMath.EXP_TABLE[n];
+	},
+	
+	EXP_TABLE : new Array(256),
+	
+	LOG_TABLE : new Array(256)
+
+};
+	
+for (var i = 0; i < 8; i++) {
+	QRMath.EXP_TABLE[i] = 1 << i;
+}
+for (var i = 8; i < 256; i++) {
+	QRMath.EXP_TABLE[i] = QRMath.EXP_TABLE[i - 4]
+		^ QRMath.EXP_TABLE[i - 5]
+		^ QRMath.EXP_TABLE[i - 6]
+		^ QRMath.EXP_TABLE[i - 8];
+}
+for (var i = 0; i < 255; i++) {
+	QRMath.LOG_TABLE[QRMath.EXP_TABLE[i] ] = i;
+}
+
+return QRMath;
+
+})();
+const QRPolynomial = (() => {
+function QRPolynomial(num, shift) {
+	if (num.length === undefined) {
+		throw new Error(num.length + "/" + shift);
+	}
+
+	var offset = 0;
+
+	while (offset < num.length && num[offset] === 0) {
+		offset++;
+	}
+
+	this.num = new Array(num.length - offset + shift);
+	for (var i = 0; i < num.length - offset; i++) {
+		this.num[i] = num[i + offset];
+	}
+}
+
+QRPolynomial.prototype = {
+
+	get : function(index) {
+		return this.num[index];
+	},
+	
+	getLength : function() {
+		return this.num.length;
+	},
+	
+	multiply : function(e) {
+	
+		var num = new Array(this.getLength() + e.getLength() - 1);
+	
+		for (var i = 0; i < this.getLength(); i++) {
+			for (var j = 0; j < e.getLength(); j++) {
+				num[i + j] ^= QRMath.gexp(QRMath.glog(this.get(i) ) + QRMath.glog(e.get(j) ) );
+			}
+		}
+	
+		return new QRPolynomial(num, 0);
+	},
+	
+	mod : function(e) {
+	
+		if (this.getLength() - e.getLength() < 0) {
+			return this;
+		}
+	
+		var ratio = QRMath.glog(this.get(0) ) - QRMath.glog(e.get(0) );
+	
+		var num = new Array(this.getLength() );
+		
+		for (var i = 0; i < this.getLength(); i++) {
+			num[i] = this.get(i);
+		}
+		
+		for (var x = 0; x < e.getLength(); x++) {
+			num[x] ^= QRMath.gexp(QRMath.glog(e.get(x) ) + ratio);
+		}
+	
+		// recursive call
+		return new QRPolynomial(num, 0).mod(e);
+	}
+};
+
+return QRPolynomial;
+
+})();
+const QR8bitByte = (() => {
+function QR8bitByte(data) {
+	this.mode = QRMode.MODE_8BIT_BYTE;
+	this.data = data;
+}
+
+QR8bitByte.prototype = {
+
+	getLength : function() {
+		return this.data.length;
+	},
+	
+	write : function(buffer) {
+		for (var i = 0; i < this.data.length; i++) {
+			// not JIS ...
+			buffer.put(this.data.charCodeAt(i), 8);
+		}
+	}
+};
+
+return QR8bitByte;
+
+})();
+const QRBitBuffer = (() => {
+function QRBitBuffer() {
+	this.buffer = [];
+	this.length = 0;
+}
+
+QRBitBuffer.prototype = {
+
+	get : function(index) {
+		var bufIndex = Math.floor(index / 8);
+		return ( (this.buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+	},
+	
+	put : function(num, length) {
+		for (var i = 0; i < length; i++) {
+			this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+		}
+	},
+	
+	getLengthInBits : function() {
+		return this.length;
+	},
+	
+	putBit : function(bit) {
+	
+		var bufIndex = Math.floor(this.length / 8);
+		if (this.buffer.length <= bufIndex) {
+			this.buffer.push(0);
+		}
+	
+		if (bit) {
+			this.buffer[bufIndex] |= (0x80 >>> (this.length % 8) );
+		}
+	
+		this.length++;
+	}
+};
+
+return QRBitBuffer;
+
+})();
+const QRRSBlock = (() => {
+function QRRSBlock(totalCount, dataCount) {
+	this.totalCount = totalCount;
+	this.dataCount  = dataCount;
+}
+
+QRRSBlock.RS_BLOCK_TABLE = [
+
+	// L
+	// M
+	// Q
+	// H
+
+	// 1
+	[1, 26, 19],
+	[1, 26, 16],
+	[1, 26, 13],
+	[1, 26, 9],
+	
+	// 2
+	[1, 44, 34],
+	[1, 44, 28],
+	[1, 44, 22],
+	[1, 44, 16],
+
+	// 3
+	[1, 70, 55],
+	[1, 70, 44],
+	[2, 35, 17],
+	[2, 35, 13],
+
+	// 4		
+	[1, 100, 80],
+	[2, 50, 32],
+	[2, 50, 24],
+	[4, 25, 9],
+	
+	// 5
+	[1, 134, 108],
+	[2, 67, 43],
+	[2, 33, 15, 2, 34, 16],
+	[2, 33, 11, 2, 34, 12],
+	
+	// 6
+	[2, 86, 68],
+	[4, 43, 27],
+	[4, 43, 19],
+	[4, 43, 15],
+	
+	// 7		
+	[2, 98, 78],
+	[4, 49, 31],
+	[2, 32, 14, 4, 33, 15],
+	[4, 39, 13, 1, 40, 14],
+	
+	// 8
+	[2, 121, 97],
+	[2, 60, 38, 2, 61, 39],
+	[4, 40, 18, 2, 41, 19],
+	[4, 40, 14, 2, 41, 15],
+	
+	// 9
+	[2, 146, 116],
+	[3, 58, 36, 2, 59, 37],
+	[4, 36, 16, 4, 37, 17],
+	[4, 36, 12, 4, 37, 13],
+	
+	// 10		
+	[2, 86, 68, 2, 87, 69],
+	[4, 69, 43, 1, 70, 44],
+	[6, 43, 19, 2, 44, 20],
+	[6, 43, 15, 2, 44, 16],
+
+	// 11
+	[4, 101, 81],
+	[1, 80, 50, 4, 81, 51],
+	[4, 50, 22, 4, 51, 23],
+	[3, 36, 12, 8, 37, 13],
+
+	// 12
+	[2, 116, 92, 2, 117, 93],
+	[6, 58, 36, 2, 59, 37],
+	[4, 46, 20, 6, 47, 21],
+	[7, 42, 14, 4, 43, 15],
+
+	// 13
+	[4, 133, 107],
+	[8, 59, 37, 1, 60, 38],
+	[8, 44, 20, 4, 45, 21],
+	[12, 33, 11, 4, 34, 12],
+
+	// 14
+	[3, 145, 115, 1, 146, 116],
+	[4, 64, 40, 5, 65, 41],
+	[11, 36, 16, 5, 37, 17],
+	[11, 36, 12, 5, 37, 13],
+
+	// 15
+	[5, 109, 87, 1, 110, 88],
+	[5, 65, 41, 5, 66, 42],
+	[5, 54, 24, 7, 55, 25],
+	[11, 36, 12],
+
+	// 16
+	[5, 122, 98, 1, 123, 99],
+	[7, 73, 45, 3, 74, 46],
+	[15, 43, 19, 2, 44, 20],
+	[3, 45, 15, 13, 46, 16],
+
+	// 17
+	[1, 135, 107, 5, 136, 108],
+	[10, 74, 46, 1, 75, 47],
+	[1, 50, 22, 15, 51, 23],
+	[2, 42, 14, 17, 43, 15],
+
+	// 18
+	[5, 150, 120, 1, 151, 121],
+	[9, 69, 43, 4, 70, 44],
+	[17, 50, 22, 1, 51, 23],
+	[2, 42, 14, 19, 43, 15],
+
+	// 19
+	[3, 141, 113, 4, 142, 114],
+	[3, 70, 44, 11, 71, 45],
+	[17, 47, 21, 4, 48, 22],
+	[9, 39, 13, 16, 40, 14],
+
+	// 20
+	[3, 135, 107, 5, 136, 108],
+	[3, 67, 41, 13, 68, 42],
+	[15, 54, 24, 5, 55, 25],
+	[15, 43, 15, 10, 44, 16],
+
+	// 21
+	[4, 144, 116, 4, 145, 117],
+	[17, 68, 42],
+	[17, 50, 22, 6, 51, 23],
+	[19, 46, 16, 6, 47, 17],
+
+	// 22
+	[2, 139, 111, 7, 140, 112],
+	[17, 74, 46],
+	[7, 54, 24, 16, 55, 25],
+	[34, 37, 13],
+
+	// 23
+	[4, 151, 121, 5, 152, 122],
+	[4, 75, 47, 14, 76, 48],
+	[11, 54, 24, 14, 55, 25],
+	[16, 45, 15, 14, 46, 16],
+
+	// 24
+	[6, 147, 117, 4, 148, 118],
+	[6, 73, 45, 14, 74, 46],
+	[11, 54, 24, 16, 55, 25],
+	[30, 46, 16, 2, 47, 17],
+
+	// 25
+	[8, 132, 106, 4, 133, 107],
+	[8, 75, 47, 13, 76, 48],
+	[7, 54, 24, 22, 55, 25],
+	[22, 45, 15, 13, 46, 16],
+
+	// 26
+	[10, 142, 114, 2, 143, 115],
+	[19, 74, 46, 4, 75, 47],
+	[28, 50, 22, 6, 51, 23],
+	[33, 46, 16, 4, 47, 17],
+
+	// 27
+	[8, 152, 122, 4, 153, 123],
+	[22, 73, 45, 3, 74, 46],
+	[8, 53, 23, 26, 54, 24],
+	[12, 45, 15, 28, 46, 16],
+
+	// 28
+	[3, 147, 117, 10, 148, 118],
+	[3, 73, 45, 23, 74, 46],
+	[4, 54, 24, 31, 55, 25],
+	[11, 45, 15, 31, 46, 16],
+
+	// 29
+	[7, 146, 116, 7, 147, 117],
+	[21, 73, 45, 7, 74, 46],
+	[1, 53, 23, 37, 54, 24],
+	[19, 45, 15, 26, 46, 16],
+
+	// 30
+	[5, 145, 115, 10, 146, 116],
+	[19, 75, 47, 10, 76, 48],
+	[15, 54, 24, 25, 55, 25],
+	[23, 45, 15, 25, 46, 16],
+
+	// 31
+	[13, 145, 115, 3, 146, 116],
+	[2, 74, 46, 29, 75, 47],
+	[42, 54, 24, 1, 55, 25],
+	[23, 45, 15, 28, 46, 16],
+
+	// 32
+	[17, 145, 115],
+	[10, 74, 46, 23, 75, 47],
+	[10, 54, 24, 35, 55, 25],
+	[19, 45, 15, 35, 46, 16],
+
+	// 33
+	[17, 145, 115, 1, 146, 116],
+	[14, 74, 46, 21, 75, 47],
+	[29, 54, 24, 19, 55, 25],
+	[11, 45, 15, 46, 46, 16],
+
+	// 34
+	[13, 145, 115, 6, 146, 116],
+	[14, 74, 46, 23, 75, 47],
+	[44, 54, 24, 7, 55, 25],
+	[59, 46, 16, 1, 47, 17],
+
+	// 35
+	[12, 151, 121, 7, 152, 122],
+	[12, 75, 47, 26, 76, 48],
+	[39, 54, 24, 14, 55, 25],
+	[22, 45, 15, 41, 46, 16],
+
+	// 36
+	[6, 151, 121, 14, 152, 122],
+	[6, 75, 47, 34, 76, 48],
+	[46, 54, 24, 10, 55, 25],
+	[2, 45, 15, 64, 46, 16],
+
+	// 37
+	[17, 152, 122, 4, 153, 123],
+	[29, 74, 46, 14, 75, 47],
+	[49, 54, 24, 10, 55, 25],
+	[24, 45, 15, 46, 46, 16],
+
+	// 38
+	[4, 152, 122, 18, 153, 123],
+	[13, 74, 46, 32, 75, 47],
+	[48, 54, 24, 14, 55, 25],
+	[42, 45, 15, 32, 46, 16],
+
+	// 39
+	[20, 147, 117, 4, 148, 118],
+	[40, 75, 47, 7, 76, 48],
+	[43, 54, 24, 22, 55, 25],
+	[10, 45, 15, 67, 46, 16],
+
+	// 40
+	[19, 148, 118, 6, 149, 119],
+	[18, 75, 47, 31, 76, 48],
+	[34, 54, 24, 34, 55, 25],
+	[20, 45, 15, 61, 46, 16]
+];
+
+QRRSBlock.getRSBlocks = function(typeNumber, errorCorrectLevel) {
+	
+	var rsBlock = QRRSBlock.getRsBlockTable(typeNumber, errorCorrectLevel);
+	
+	if (rsBlock === undefined) {
+		throw new Error("bad rs block @ typeNumber:" + typeNumber + "/errorCorrectLevel:" + errorCorrectLevel);
+	}
+
+	var length = rsBlock.length / 3;
+	
+	var list = [];
+	
+	for (var i = 0; i < length; i++) {
+
+		var count = rsBlock[i * 3 + 0];
+		var totalCount = rsBlock[i * 3 + 1];
+		var dataCount  = rsBlock[i * 3 + 2];
+
+		for (var j = 0; j < count; j++) {
+			list.push(new QRRSBlock(totalCount, dataCount) );	
+		}
+	}
+	
+	return list;
+};
+
+QRRSBlock.getRsBlockTable = function(typeNumber, errorCorrectLevel) {
+
+	switch(errorCorrectLevel) {
+	case QRErrorCorrectLevel.L :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+	case QRErrorCorrectLevel.M :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+	case QRErrorCorrectLevel.Q :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+	case QRErrorCorrectLevel.H :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+	default :
+		return undefined;
+	}
+};
+
+return QRRSBlock;
+
+})();
+const QRUtil = (() => {
+var QRUtil = {
+
+    PATTERN_POSITION_TABLE : [
+        [],
+        [6, 18],
+        [6, 22],
+        [6, 26],
+        [6, 30],
+        [6, 34],
+        [6, 22, 38],
+        [6, 24, 42],
+        [6, 26, 46],
+        [6, 28, 50],
+        [6, 30, 54],        
+        [6, 32, 58],
+        [6, 34, 62],
+        [6, 26, 46, 66],
+        [6, 26, 48, 70],
+        [6, 26, 50, 74],
+        [6, 30, 54, 78],
+        [6, 30, 56, 82],
+        [6, 30, 58, 86],
+        [6, 34, 62, 90],
+        [6, 28, 50, 72, 94],
+        [6, 26, 50, 74, 98],
+        [6, 30, 54, 78, 102],
+        [6, 28, 54, 80, 106],
+        [6, 32, 58, 84, 110],
+        [6, 30, 58, 86, 114],
+        [6, 34, 62, 90, 118],
+        [6, 26, 50, 74, 98, 122],
+        [6, 30, 54, 78, 102, 126],
+        [6, 26, 52, 78, 104, 130],
+        [6, 30, 56, 82, 108, 134],
+        [6, 34, 60, 86, 112, 138],
+        [6, 30, 58, 86, 114, 142],
+        [6, 34, 62, 90, 118, 146],
+        [6, 30, 54, 78, 102, 126, 150],
+        [6, 24, 50, 76, 102, 128, 154],
+        [6, 28, 54, 80, 106, 132, 158],
+        [6, 32, 58, 84, 110, 136, 162],
+        [6, 26, 54, 82, 110, 138, 166],
+        [6, 30, 58, 86, 114, 142, 170]
+    ],
+
+    G15 : (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0),
+    G18 : (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0),
+    G15_MASK : (1 << 14) | (1 << 12) | (1 << 10)    | (1 << 4) | (1 << 1),
+
+    getBCHTypeInfo : function(data) {
+        var d = data << 10;
+        while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) >= 0) {
+            d ^= (QRUtil.G15 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) ) );    
+        }
+        return ( (data << 10) | d) ^ QRUtil.G15_MASK;
+    },
+
+    getBCHTypeNumber : function(data) {
+        var d = data << 12;
+        while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) >= 0) {
+            d ^= (QRUtil.G18 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) ) );    
+        }
+        return (data << 12) | d;
+    },
+
+    getBCHDigit : function(data) {
+
+        var digit = 0;
+
+        while (data !== 0) {
+            digit++;
+            data >>>= 1;
+        }
+
+        return digit;
+    },
+
+    getPatternPosition : function(typeNumber) {
+        return QRUtil.PATTERN_POSITION_TABLE[typeNumber - 1];
+    },
+
+    getMask : function(maskPattern, i, j) {
+        
+        switch (maskPattern) {
+            
+        case QRMaskPattern.PATTERN000 : return (i + j) % 2 === 0;
+        case QRMaskPattern.PATTERN001 : return i % 2 === 0;
+        case QRMaskPattern.PATTERN010 : return j % 3 === 0;
+        case QRMaskPattern.PATTERN011 : return (i + j) % 3 === 0;
+        case QRMaskPattern.PATTERN100 : return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 === 0;
+        case QRMaskPattern.PATTERN101 : return (i * j) % 2 + (i * j) % 3 === 0;
+        case QRMaskPattern.PATTERN110 : return ( (i * j) % 2 + (i * j) % 3) % 2 === 0;
+        case QRMaskPattern.PATTERN111 : return ( (i * j) % 3 + (i + j) % 2) % 2 === 0;
+
+        default :
+            throw new Error("bad maskPattern:" + maskPattern);
+        }
+    },
+
+    getErrorCorrectPolynomial : function(errorCorrectLength) {
+
+        var a = new QRPolynomial([1], 0);
+
+        for (var i = 0; i < errorCorrectLength; i++) {
+            a = a.multiply(new QRPolynomial([1, QRMath.gexp(i)], 0) );
+        }
+
+        return a;
+    },
+
+    getLengthInBits : function(mode, type) {
+
+        if (1 <= type && type < 10) {
+
+            // 1 - 9
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 10;
+            case QRMode.MODE_ALPHA_NUM  : return 9;
+            case QRMode.MODE_8BIT_BYTE  : return 8;
+            case QRMode.MODE_KANJI      : return 8;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else if (type < 27) {
+
+            // 10 - 26
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 12;
+            case QRMode.MODE_ALPHA_NUM  : return 11;
+            case QRMode.MODE_8BIT_BYTE  : return 16;
+            case QRMode.MODE_KANJI      : return 10;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else if (type < 41) {
+
+            // 27 - 40
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 14;
+            case QRMode.MODE_ALPHA_NUM  : return 13;
+            case QRMode.MODE_8BIT_BYTE  : return 16;
+            case QRMode.MODE_KANJI      : return 12;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else {
+            throw new Error("type:" + type);
+        }
+    },
+
+    getLostPoint : function(qrCode) {
+        
+        var moduleCount = qrCode.getModuleCount();
+        var lostPoint = 0;
+        var row = 0; 
+        var col = 0;
+
+        
+        // LEVEL1
+        
+        for (row = 0; row < moduleCount; row++) {
+
+            for (col = 0; col < moduleCount; col++) {
+
+                var sameCount = 0;
+                var dark = qrCode.isDark(row, col);
+
+                for (var r = -1; r <= 1; r++) {
+
+                    if (row + r < 0 || moduleCount <= row + r) {
+                        continue;
+                    }
+
+                    for (var c = -1; c <= 1; c++) {
+
+                        if (col + c < 0 || moduleCount <= col + c) {
+                            continue;
+                        }
+
+                        if (r === 0 && c === 0) {
+                            continue;
+                        }
+
+                        if (dark === qrCode.isDark(row + r, col + c) ) {
+                            sameCount++;
+                        }
+                    }
+                }
+
+                if (sameCount > 5) {
+                    lostPoint += (3 + sameCount - 5);
+                }
+            }
+        }
+
+        // LEVEL2
+
+        for (row = 0; row < moduleCount - 1; row++) {
+            for (col = 0; col < moduleCount - 1; col++) {
+                var count = 0;
+                if (qrCode.isDark(row,     col    ) ) count++;
+                if (qrCode.isDark(row + 1, col    ) ) count++;
+                if (qrCode.isDark(row,     col + 1) ) count++;
+                if (qrCode.isDark(row + 1, col + 1) ) count++;
+                if (count === 0 || count === 4) {
+                    lostPoint += 3;
+                }
+            }
+        }
+
+        // LEVEL3
+
+        for (row = 0; row < moduleCount; row++) {
+            for (col = 0; col < moduleCount - 6; col++) {
+                if (qrCode.isDark(row, col) && 
+                        !qrCode.isDark(row, col + 1) && 
+                         qrCode.isDark(row, col + 2) && 
+                         qrCode.isDark(row, col + 3) && 
+                         qrCode.isDark(row, col + 4) && 
+                        !qrCode.isDark(row, col + 5) && 
+                         qrCode.isDark(row, col + 6) ) {
+                    lostPoint += 40;
+                }
+            }
+        }
+
+        for (col = 0; col < moduleCount; col++) {
+            for (row = 0; row < moduleCount - 6; row++) {
+                if (qrCode.isDark(row, col) &&
+                        !qrCode.isDark(row + 1, col) &&
+                         qrCode.isDark(row + 2, col) &&
+                         qrCode.isDark(row + 3, col) &&
+                         qrCode.isDark(row + 4, col) &&
+                        !qrCode.isDark(row + 5, col) &&
+                         qrCode.isDark(row + 6, col) ) {
+                    lostPoint += 40;
+                }
+            }
+        }
+
+        // LEVEL4
+        
+        var darkCount = 0;
+
+        for (col = 0; col < moduleCount; col++) {
+            for (row = 0; row < moduleCount; row++) {
+                if (qrCode.isDark(row, col) ) {
+                    darkCount++;
+                }
+            }
+        }
+        
+        var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+        lostPoint += ratio * 10;
+
+        return lostPoint;       
+    }
+
+};
+
+return QRUtil;
+
+})();
+const QRCode = (() => {
+//---------------------------------------------------------------------
+// QRCode for JavaScript
+//
+// Copyright (c) 2009 Kazuhiko Arase
+//
+// URL: http://www.d-project.com/
+//
+// Licensed under the MIT license:
+//   http://www.opensource.org/licenses/mit-license.php
+//
+// The word "QR Code" is registered trademark of 
+// DENSO WAVE INCORPORATED
+//   http://www.denso-wave.com/qrcode/faqpatent-e.html
+//
+//---------------------------------------------------------------------
+// Modified to work in node for this project (and some refactoring)
+//---------------------------------------------------------------------
+
+function QRCode(typeNumber, errorCorrectLevel) {
+	this.typeNumber = typeNumber;
+	this.errorCorrectLevel = errorCorrectLevel;
+	this.modules = null;
+	this.moduleCount = 0;
+	this.dataCache = null;
+	this.dataList = [];
+}
+
+QRCode.prototype = {
+	
+	addData : function(data) {
+		var newData = new QR8bitByte(data);
+		this.dataList.push(newData);
+		this.dataCache = null;
+	},
+	
+	isDark : function(row, col) {
+		if (row < 0 || this.moduleCount <= row || col < 0 || this.moduleCount <= col) {
+			throw new Error(row + "," + col);
+		}
+		return this.modules[row][col];
+	},
+
+	getModuleCount : function() {
+		return this.moduleCount;
+	},
+	
+	make : function() {
+		// Calculate automatically typeNumber if provided is < 1
+		if (this.typeNumber < 1 ){
+			var typeNumber = 1;
+			for (typeNumber = 1; typeNumber < 40; typeNumber++) {
+				var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, this.errorCorrectLevel);
+
+				var buffer = new QRBitBuffer();
+				var totalDataCount = 0;
+				for (var i = 0; i < rsBlocks.length; i++) {
+					totalDataCount += rsBlocks[i].dataCount;
+				}
+
+				for (var x = 0; x < this.dataList.length; x++) {
+					var data = this.dataList[x];
+					buffer.put(data.mode, 4);
+					buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber) );
+					data.write(buffer);
+				}
+				if (buffer.getLengthInBits() <= totalDataCount * 8)
+					break;
+			}
+			this.typeNumber = typeNumber;
+		}
+		this.makeImpl(false, this.getBestMaskPattern() );
+	},
+	
+	makeImpl : function(test, maskPattern) {
+		
+		this.moduleCount = this.typeNumber * 4 + 17;
+		this.modules = new Array(this.moduleCount);
+		
+		for (var row = 0; row < this.moduleCount; row++) {
+			
+			this.modules[row] = new Array(this.moduleCount);
+			
+			for (var col = 0; col < this.moduleCount; col++) {
+				this.modules[row][col] = null;//(col + row) % 3;
+			}
+		}
+	
+		this.setupPositionProbePattern(0, 0);
+		this.setupPositionProbePattern(this.moduleCount - 7, 0);
+		this.setupPositionProbePattern(0, this.moduleCount - 7);
+		this.setupPositionAdjustPattern();
+		this.setupTimingPattern();
+		this.setupTypeInfo(test, maskPattern);
+		
+		if (this.typeNumber >= 7) {
+			this.setupTypeNumber(test);
+		}
+	
+		if (this.dataCache === null) {
+			this.dataCache = QRCode.createData(this.typeNumber, this.errorCorrectLevel, this.dataList);
+		}
+	
+		this.mapData(this.dataCache, maskPattern);
+	},
+
+	setupPositionProbePattern : function(row, col)  {
+		
+		for (var r = -1; r <= 7; r++) {
+			
+			if (row + r <= -1 || this.moduleCount <= row + r) continue;
+			
+			for (var c = -1; c <= 7; c++) {
+				
+				if (col + c <= -1 || this.moduleCount <= col + c) continue;
+				
+				if ( (0 <= r && r <= 6 && (c === 0 || c === 6) ) || 
+                     (0 <= c && c <= 6 && (r === 0 || r === 6) ) || 
+                     (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+					this.modules[row + r][col + c] = true;
+				} else {
+					this.modules[row + r][col + c] = false;
+				}
+			}		
+		}		
+	},
+	
+	getBestMaskPattern : function() {
+	
+		var minLostPoint = 0;
+		var pattern = 0;
+	
+		for (var i = 0; i < 8; i++) {
+			
+			this.makeImpl(true, i);
+	
+			var lostPoint = QRUtil.getLostPoint(this);
+	
+			if (i === 0 || minLostPoint >  lostPoint) {
+				minLostPoint = lostPoint;
+				pattern = i;
+			}
+		}
+	
+		return pattern;
+	},
+	
+	createMovieClip : function(target_mc, instance_name, depth) {
+	
+		var qr_mc = target_mc.createEmptyMovieClip(instance_name, depth);
+		var cs = 1;
+	
+		this.make();
+
+		for (var row = 0; row < this.modules.length; row++) {
+			
+			var y = row * cs;
+			
+			for (var col = 0; col < this.modules[row].length; col++) {
+	
+				var x = col * cs;
+				var dark = this.modules[row][col];
+			
+				if (dark) {
+					qr_mc.beginFill(0, 100);
+					qr_mc.moveTo(x, y);
+					qr_mc.lineTo(x + cs, y);
+					qr_mc.lineTo(x + cs, y + cs);
+					qr_mc.lineTo(x, y + cs);
+					qr_mc.endFill();
+				}
+			}
+		}
+		
+		return qr_mc;
+	},
+
+	setupTimingPattern : function() {
+		
+		for (var r = 8; r < this.moduleCount - 8; r++) {
+			if (this.modules[r][6] !== null) {
+				continue;
+			}
+			this.modules[r][6] = (r % 2 === 0);
+		}
+	
+		for (var c = 8; c < this.moduleCount - 8; c++) {
+			if (this.modules[6][c] !== null) {
+				continue;
+			}
+			this.modules[6][c] = (c % 2 === 0);
+		}
+	},
+	
+	setupPositionAdjustPattern : function() {
+	
+		var pos = QRUtil.getPatternPosition(this.typeNumber);
+		
+		for (var i = 0; i < pos.length; i++) {
+		
+			for (var j = 0; j < pos.length; j++) {
+			
+				var row = pos[i];
+				var col = pos[j];
+				
+				if (this.modules[row][col] !== null) {
+					continue;
+				}
+				
+				for (var r = -2; r <= 2; r++) {
+				
+					for (var c = -2; c <= 2; c++) {
+					
+						if (Math.abs(r) === 2 || 
+                            Math.abs(c) === 2 ||
+                            (r === 0 && c === 0) ) {
+							this.modules[row + r][col + c] = true;
+						} else {
+							this.modules[row + r][col + c] = false;
+						}
+					}
+				}
+			}
+		}
+	},
+	
+	setupTypeNumber : function(test) {
+	
+		var bits = QRUtil.getBCHTypeNumber(this.typeNumber);
+        var mod;
+	
+		for (var i = 0; i < 18; i++) {
+			mod = (!test && ( (bits >> i) & 1) === 1);
+			this.modules[Math.floor(i / 3)][i % 3 + this.moduleCount - 8 - 3] = mod;
+		}
+	
+		for (var x = 0; x < 18; x++) {
+			mod = (!test && ( (bits >> x) & 1) === 1);
+			this.modules[x % 3 + this.moduleCount - 8 - 3][Math.floor(x / 3)] = mod;
+		}
+	},
+	
+	setupTypeInfo : function(test, maskPattern) {
+	
+		var data = (this.errorCorrectLevel << 3) | maskPattern;
+		var bits = QRUtil.getBCHTypeInfo(data);
+        var mod;
+	
+		// vertical		
+		for (var v = 0; v < 15; v++) {
+	
+			mod = (!test && ( (bits >> v) & 1) === 1);
+	
+			if (v < 6) {
+				this.modules[v][8] = mod;
+			} else if (v < 8) {
+				this.modules[v + 1][8] = mod;
+			} else {
+				this.modules[this.moduleCount - 15 + v][8] = mod;
+			}
+		}
+	
+		// horizontal
+		for (var h = 0; h < 15; h++) {
+	
+			mod = (!test && ( (bits >> h) & 1) === 1);
+			
+			if (h < 8) {
+				this.modules[8][this.moduleCount - h - 1] = mod;
+			} else if (h < 9) {
+				this.modules[8][15 - h - 1 + 1] = mod;
+			} else {
+				this.modules[8][15 - h - 1] = mod;
+			}
+		}
+	
+		// fixed module
+		this.modules[this.moduleCount - 8][8] = (!test);
+	
+	},
+	
+	mapData : function(data, maskPattern) {
+		
+		var inc = -1;
+		var row = this.moduleCount - 1;
+		var bitIndex = 7;
+		var byteIndex = 0;
+		
+		for (var col = this.moduleCount - 1; col > 0; col -= 2) {
+	
+			if (col === 6) col--;
+	
+			while (true) {
+	
+				for (var c = 0; c < 2; c++) {
+					
+					if (this.modules[row][col - c] === null) {
+						
+						var dark = false;
+	
+						if (byteIndex < data.length) {
+							dark = ( ( (data[byteIndex] >>> bitIndex) & 1) === 1);
+						}
+	
+						var mask = QRUtil.getMask(maskPattern, row, col - c);
+	
+						if (mask) {
+							dark = !dark;
+						}
+						
+						this.modules[row][col - c] = dark;
+						bitIndex--;
+	
+						if (bitIndex === -1) {
+							byteIndex++;
+							bitIndex = 7;
+						}
+					}
+				}
+								
+				row += inc;
+	
+				if (row < 0 || this.moduleCount <= row) {
+					row -= inc;
+					inc = -inc;
+					break;
+				}
+			}
+		}
+		
+	}
+
+};
+
+QRCode.PAD0 = 0xEC;
+QRCode.PAD1 = 0x11;
+
+QRCode.createData = function(typeNumber, errorCorrectLevel, dataList) {
+	
+	var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectLevel);
+	
+	var buffer = new QRBitBuffer();
+	
+	for (var i = 0; i < dataList.length; i++) {
+		var data = dataList[i];
+		buffer.put(data.mode, 4);
+		buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber) );
+		data.write(buffer);
+	}
+
+	// calc num max data.
+	var totalDataCount = 0;
+	for (var x = 0; x < rsBlocks.length; x++) {
+		totalDataCount += rsBlocks[x].dataCount;
+	}
+
+	if (buffer.getLengthInBits() > totalDataCount * 8) {
+		throw new Error("code length overflow. (" + 
+            buffer.getLengthInBits() + 
+            ">" +  
+            totalDataCount * 8 + 
+            ")");
+	}
+
+	// end code
+	if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+		buffer.put(0, 4);
+	}
+
+	// padding
+	while (buffer.getLengthInBits() % 8 !== 0) {
+		buffer.putBit(false);
+	}
+
+	// padding
+	while (true) {
+		
+		if (buffer.getLengthInBits() >= totalDataCount * 8) {
+			break;
+		}
+		buffer.put(QRCode.PAD0, 8);
+		
+		if (buffer.getLengthInBits() >= totalDataCount * 8) {
+			break;
+		}
+		buffer.put(QRCode.PAD1, 8);
+	}
+
+	return QRCode.createBytes(buffer, rsBlocks);
+};
+
+QRCode.createBytes = function(buffer, rsBlocks) {
+
+	var offset = 0;
+	
+	var maxDcCount = 0;
+	var maxEcCount = 0;
+	
+	var dcdata = new Array(rsBlocks.length);
+	var ecdata = new Array(rsBlocks.length);
+	
+	for (var r = 0; r < rsBlocks.length; r++) {
+
+		var dcCount = rsBlocks[r].dataCount;
+		var ecCount = rsBlocks[r].totalCount - dcCount;
+
+		maxDcCount = Math.max(maxDcCount, dcCount);
+		maxEcCount = Math.max(maxEcCount, ecCount);
+		
+		dcdata[r] = new Array(dcCount);
+		
+		for (var i = 0; i < dcdata[r].length; i++) {
+			dcdata[r][i] = 0xff & buffer.buffer[i + offset];
+		}
+		offset += dcCount;
+		
+		var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+		var rawPoly = new QRPolynomial(dcdata[r], rsPoly.getLength() - 1);
+
+		var modPoly = rawPoly.mod(rsPoly);
+		ecdata[r] = new Array(rsPoly.getLength() - 1);
+		for (var x = 0; x < ecdata[r].length; x++) {
+            var modIndex = x + modPoly.getLength() - ecdata[r].length;
+			ecdata[r][x] = (modIndex >= 0)? modPoly.get(modIndex) : 0;
+		}
+
+	}
+	
+	var totalCodeCount = 0;
+	for (var y = 0; y < rsBlocks.length; y++) {
+		totalCodeCount += rsBlocks[y].totalCount;
+	}
+
+	var data = new Array(totalCodeCount);
+	var index = 0;
+
+	for (var z = 0; z < maxDcCount; z++) {
+		for (var s = 0; s < rsBlocks.length; s++) {
+			if (z < dcdata[s].length) {
+				data[index++] = dcdata[s][z];
+			}
+		}
+	}
+
+	for (var xx = 0; xx < maxEcCount; xx++) {
+		for (var t = 0; t < rsBlocks.length; t++) {
+			if (xx < ecdata[t].length) {
+				data[index++] = ecdata[t][xx];
+			}
+		}
+	}
+
+	return data;
+
+};
+
+return QRCode;
+
+})();
+return {QRCode, level:QRErrorCorrectLevel.M};
+})();
+</script>
+<script>
+(() => {
+'use strict';
+const $=id=>document.getElementById(id), root=document.documentElement;
+const world=$('world'), ctx=world.getContext('2d'), snow=$('snow'), flakes=snow.getContext('2d');
+const scene=$('scene'), input=$('url'), note=$('note'), hint=$('hint').querySelector('span');
+const buttons=[...document.querySelectorAll('[data-s]')], reduce=matchMedia('(prefers-reduced-motion: reduce)');
+const params=new URLSearchParams(location.search), home=new URL(location.href); home.search='';
+const TAU=2*Math.PI, clamp=v=>Math.max(0,Math.min(1,v)), lerp=(a,b,k)=>a+(b-a)*k;
+const ease=k=>k*k*(3-2*k), ramp=(k,a,b)=>ease(clamp((k-a)/(b-a)));
+function rng(seed){return ()=>{seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296}}
+const pick=(a,r)=>a[Math.floor(r()*a.length)];
+function mix(a,b,t){
+ if(t<=0||a===b)return a;if(t>=1)return b;
+ const i=parseInt(a.slice(1),16),j=parseInt(b.slice(1),16);
+ const c=k=>Math.round(lerp((i>>k)&255,(j>>k)&255,t));
+ return '#'+(0x1000000+c(16)*65536+c(8)*256+c(0)).toString(16).slice(1);
+}
+const palettes={
+ winter:{leaves:['#287c56','#167054','#2a9261','#117966','#145c48','#4eaa73'],hedge:['#287858','#428e64','#34895c'],ink:['#104339','#155844','#226541','#164e42'],finder:'#134438',ground:['#f7fcfc','#ecf4f8','#ffffff','#f4f8fb'],edge:['#c8dce9','#90aec2','#eaf5fb'],wood:'#905337',petal:'#d3e8f4'},
+ spring:{leaves:['#ffacc1','#ffccda','#ff91b1','#ffb4cd','#f699b5','#ffdee1'],hedge:['#88bd66','#b0d777','#75b95d'],ink:['#a3315b','#b44369','#983454','#a83264'],finder:'#35613e',ground:['#f9f6ec','#f7f5f0','#fffefa','#fcf8f4'],edge:['#ebd5c1','#c2a896','#f8ede1'],wood:'#885132',petal:'#f881a9'},
+ summer:{leaves:['#78c548','#a4d94b','#62be54','#45ae48','#86ce5f','#4eb849'],hedge:['#60b45a','#74c251','#90cc52'],ink:['#135c35','#236831','#28672c','#0f562b'],finder:'#195731',ground:['#f4f5e7','#ebf0de','#f6f7ed','#fcfaeb'],edge:['#d3c0a4','#b59a79','#eff3da'],wood:'#c7b399',petal:'#fcdd5e'},
+ autumn:{leaves:['#f99c2e','#f4b632','#ed7726','#f8ac47','#eb6828','#ffd158'],hedge:['#e3a73b','#f7bf4e','#e79831'],ink:['#994324','#a64e16','#8c381d','#a54a23'],finder:'#834218',ground:['#fbf1e3','#f9f3eb','#fff8e7','#f9eddf'],edge:['#e7c89c','#b39571','#f2dfbb'],wood:'#8f5031',petal:'#d9671b'}
+};
+const wrapping=[['#e9444a','#952034','#ffe39b'],['#477cd6','#1d467e','#ffe5a2'],['#a765c8','#64297a','#ffe3a4']];
+const fir=[ [7.55,10.1,5.8],[10.8,8.45,5.85],[14.2,6.7,5.45],[17.6,4.95,5.25],[20.8,3.12,4.2] ];
+// A broadleaf crown is the union of these offset ellipsoids (x, z, height, radius, depth, rise).
+const crown=[[-4.8,3.3,12.4,5.5,4.1,4.35],[5.5,-3,12.6,5,5.3,4.1],[-3.5,-4.3,14.7,6,5.5,5.2],[3.45,4.7,13.3,5.3,4.85,4.15],[.2,.1,16.4,7.2,7.1,6.8],[4.4,-2.7,17.55,4.5,5.1,4.9],[-4,1.45,18.65,5.35,4.6,4.9],[.4,0,21.45,4.95,4.5,3.5]];
+let season='winter', colors=palettes.winter, matrix, n, cell, items, ground, finderBoxes, currentURL='', starAnchor;
+let progress=0, transition=null, demo=params.get('demo')==='1', epoch=null, manualAt=null, lastTime=0, toastTimer;
+let W=0,H=0,pixel=1,scale=1,ox=0,oy=0,ca,sa,elev,up,flat=0,retract=0,solid=1,tone=0;
+let scheduled=false,redraw=true;
+function tell(s){clearTimeout(toastTimer);note.textContent=s;toastTimer=setTimeout(()=>{note.textContent=''},2250)}
+function encode(text){
+ const bytes=new TextEncoder().encode(text);
+ if(bytes.length>2331)throw new RangeError('链接过长');
+ const qr=new Encoder.QRCode(0,Encoder.level);qr.addData(String.fromCharCode(...bytes));qr.make();return qr.modules;
+}
+function regenerate(text){
+ text=text.trim()||home.href;
+ let grid;try{grid=encode(text)}catch{tell('链接太长，请缩短后再试');return false}
+ matrix=grid;n=grid.length;cell=25/n;currentURL=text;input.value=text;input.setSelectionRange(0,0);
+ build();redraw=true;requestFrame();return true;
+}
+function choose(k){
+ if(k===season)return;
+ season=k;colors=palettes[k];root.dataset.season=k;
+ for(const b of buttons)b.setAttribute('aria-pressed',String(b.dataset.s===k));
+ build();redraw=true;
+}
+function block(list,x,z,b,h,w,top,ink=top,extra=false,d=w){
+ const obj={x,z,b,h,w,d,top,ink,extra,l:mix(top,'#143441',.17),r:mix(top,'#122334',.39)};
+ list.push(obj);return obj;
+}
+function build(){
+ const r=rng(34772),winter=season==='winter',large=n>53;
+ items=[];ground=[];finderBoxes=[];starAnchor=null;
+ const top=(col,row)=>matrix[row][col];
+ // One grid, with the near corner facing the viewer. North points towards the viewer in plan view.
+ const coord=i=>(n/2-i-.5)*cell;
+ const centers=[[3,3],[n-4,3],[3,n-4]];
+ for(const [i,j] of centers)finderBoxes.push({x:coord(i),z:coord(j)});
+ let best=Infinity;
+ for(let j=0;j<n;j++)for(let i=0;i<n;i++){
+  if(!top(i,j))continue;
+  const x=coord(i),z=coord(j),rad=Math.hypot(x,z),a=Math.atan2(z,x);
+  const corner=centers.findIndex(([u,v])=>Math.max(Math.abs(i-u),Math.abs(j-v))<=3);
+  if(corner!==-1){
+   const [u,v]=centers[corner],core=Math.max(Math.abs(i-u),Math.abs(j-v))<2;
+   if(core&&winter)continue;
+   const h=(core?1.04:.67)+r()*.4;
+   block(ground,x,z,0,h,cell,pick(colors.hedge,r),colors.finder);
+   if(!large&&r()<.42){
+    const dx=(r()-.5)*cell*.55,dz=(r()-.5)*cell*.55;
+    block(ground,x+dx,z+dz,h,.12,.48*cell,winter?'#faffff':pick(colors.hedge,r),null,true);
+   }
+   if(!winter&&!large&&r()<.22)ground.push({k:'flower',x,z,b:h+.1,w:.22,color:season==='autumn'?'#ffda56':'#fffef6',extra:true});
+   continue;
+  }
+  const ink=pick(colors.ink,r);
+  if(rad<best){best=rad;starAnchor={x,z}}
+  let leafy=false;
+  if(winter){
+   const wave=1+.061*Math.sin(a*7+.2)+.046*Math.sin(a*11-.35)+.038*Math.sin(a*4+1.7);
+   for(const [b,R,rise] of fir){
+    const radius=R*wave+cell*(r()-.5)*.9;
+    if(rad>radius)continue;
+    const t=1-rad/radius;
+    const peak=b+1.15+t*rise+.58*r(),low=b-.43+r()*.73+t*.78;
+    const leaf=mix(pick(colors.leaves,r),'#0a392b',clamp((.41-t)*.39));
+    if(large&&leafy){
+     const column=items[items.length-1];column.h=peak-column.b;
+    }else block(items,x,z,low,peak-low,cell,leaf,ink);
+    leafy=true;
+    if(!large){
+     const tuft=cell*(.54+r()*.46),dx=(r()-.5)*cell,dz=(r()-.5)*cell;
+     const tip=pick(colors.leaves,r);
+     block(items,x+dx,z+dz,peak-.36,.45+r()*.62,tuft,tip,null,true);
+     if(r()<.14)block(items,x+dx,z+dz,peak+.33,.13,tuft*.94,'#ecfbf5',null,true);
+    }
+   }
+  }else{
+   let high=-1,low=36;
+   for(const [cx,cz,y,rx,rz,ry] of crown){
+    const q=1-((x-cx)/rx)**2-((z-cz)/rz)**2;
+    if(q<=0)continue;
+    const dh=Math.sqrt(q)*ry;
+    high=Math.max(high,y+dh);low=Math.min(low,y-dh);
+   }
+   if(high>0){
+    leafy=true;high+=r()*1.18;low+=r()*.75;
+    const base=pick(colors.leaves,r),shade=mix(base,'#662e22',.14);
+    const h=Math.max(1,high-low),layers=large?1:Math.ceil(h/2.5);
+    for(let l=0;l<layers;l++){
+     const c=l===layers-1?base:mix(shade,pick(colors.leaves,r),r());
+     block(items,x,z,low+h*l/layers,h/layers+.07,cell,c,ink);
+    }
+    if(!large){
+     for(let f=0;f<3;f++){
+      const dx=(r()-.5)*cell*1.45,dz=(r()-.5)*cell*1.45;
+      block(items,x+dx,z+dz,f?low+r()*h:high-.27,.5+r()*.81,(.65+r()*.47)*cell,pick(colors.leaves,r),null,true);
+     }
+     if(season==='spring'&&r()<.6)items.push({k:'flower',x,z,b:high+.57,w:.27,color:'#fff1e7',extra:true});
+    }
+   }
+  }
+  if(!leafy){
+   const edge=Math.max(Math.abs(x),Math.abs(z))>11.35;
+   const leaf=edge?pick(colors.hedge,r):pick(colors.ground,r);
+   const h=edge?.28+r()*.54:.025+r()*.1;
+   block(ground,x,z,0,h,cell,leaf,ink);
+   if(!large&&r()<.48)block(ground,x,z,h,.12,cell*.44,winter?'#ffffff':colors.petal,null,true,cell*.26);
+  }
+ }
+ // The trunk and smaller branches recede under the voxel tops as the camera rises.
+ for(let i=0;i<(winter?9:11);i++){
+  const w=(winter?2.05:1.68)-i*.06;
+  block(items,.19*Math.sin(i*.8),0,i,1.04,w,mix(colors.wood,'#341e1a',r()*.21),null,true);
+ }
+ if(!winter){
+  // Irregular outward-facing leaf clusters soften the straight QR columns.
+  const leaves=rng(season==='spring'?298:season==='summer'?6792:146);
+  for(const [cx,cz,cy,rx,rz,ry] of crown){
+   for(let i=0;i<124;i++){
+    const a=i*2.39996,t=1-(i+.5)/62,ring=Math.sqrt(1-t*t),nx=ring*Math.cos(a),nz=ring*Math.sin(a);
+    if(nx+nz+.53*t<-.22)continue;
+    const w=.67+leaves()*.92,dist=.99+leaves()*.11;
+    const x=cx+nx*rx*dist,z=cz+nz*rz*dist,y=cy+t*ry*dist-w*.42;
+    const c=pick(colors.leaves,leaves);
+    block(items,x,z,y,w*.82,w,c,null,true);
+    if(season==='spring'&&leaves()<.14)items.push({k:'flower',x:x+.32,z:z+.32,b:y+w*.95,w:.22,color:'#fff8ec',extra:true});
+   }
+  }
+  for(const [x,z,y] of crown.slice(0,5))for(let i=0;i<9;i++){
+   const t=i/9;
+   block(items,x*t,z*t,6.55+(y-6.55)*t,1.35,1.21-t*.55,colors.wood,null,true);
+  }
+ }
+ if(winter){
+  for(let index=0;index<3;index++){
+   const {x,z}=finderBoxes[index];ground.push({k:'gift',x,z,b:0,w:3*cell,index});
+  }
+  // Only ornaments that land entirely within a dark canopy voxel survive in plan view.
+  const anchors=items.filter(o=>!o.extra&&Math.hypot(o.x,o.z)>1.65);
+  const bound=[];
+  function anchor(x,z){
+   let best=1.75,point;
+   for(const p of anchors){
+    const d=(p.x-x)**2+(p.z-z)**2;
+    if(d>=best||bound.some(q=>(p.x-q.x)**2+(p.z-q.z)**2<4.7))continue;
+    best=d;point=p;
+   }
+   if(point)bound.push(point);
+   return point;
+  }
+  // A second, looser string of branch tips follows each pagoda of the fir.
+  for(let j=0;j<fir.length;j++){
+   const [b,R,rise]=fir[j],count=Math.round(R*5.5);
+   for(let q=0;q<count;q++){
+    const a=TAU*q/count+.2*j,rr=R*(.96+.043*Math.cos(a*8+j)),x=rr*Math.cos(a),z=rr*Math.sin(a);
+    const y=b-.35+.31*Math.sin(a*8)+r()*.58;
+    block(items,x,z,y,1.2+r()*.8,.77+r()*.48,pick(colors.leaves,r),null,true);
+   }
+   for(let q=0;q<Math.ceil(R*1.42);q++){
+    const a=TAU*q/Math.ceil(R*1.42)+j*.47+.18,rr=R+.42;
+    const x=Math.cos(a)*rr,z=Math.sin(a)*rr,snap=anchor(x,z);
+    const ink=['#c12c40','#a85508','#93429b','#166c9b','#bf2743'][bound.length%5];
+    items.push({k:'ball',x,z,b:b+.19+.43*Math.cos(a*3+j),w:.41+r()*.19,color:pick(['#e93244','#ffb828','#db2342','#ff6040','#e83955','#ffc233','#4ac8db','#ffc136'],r),extra:!snap,snap,ink});
+   }
+  }
+  for(let v=0;v<5;v++){
+   const [b,R]=fir[v];
+   for(let j=0;j<Math.round(R*5);j++){
+    const a=j/Math.round(R*5)*TAU,rad=R*.955;
+    items.push({k:'lamp',x:rad*Math.cos(a),z:rad*Math.sin(a),b:b+1.04+.84*Math.cos(a*4+v),w:.15+r()*.08,extra:true});
+   }
+  }
+ }
+ // A few fallen leaves or snow flecks keep the open ground legible between the finders.
+ for(let i=0;i<93;i++){
+  const x=r()*24-12,z=r()*24-12;
+  if(finderBoxes.some(p=>Math.max(Math.abs(p.x-x),Math.abs(p.z-z))<3.75*cell))continue;
+  const c=winter?(r()>.4?'#ffffff':'#d1e2eb'):pick(colors.leaves,r);
+  block(ground,x,z,.12,.095,.15+r()*.38,c,null,true,.17+r()*.19);
+ }
+}
+function resize(){
+ const bounds=world.getBoundingClientRect();pixel=Math.min(2,window.devicePixelRatio||1);
+ W=world.width=Math.max(1,Math.round(bounds.width*pixel));H=world.height=Math.max(1,Math.round(bounds.height*pixel));
+ snow.width=Math.ceil(innerWidth*pixel);snow.height=Math.ceil(innerHeight*pixel);
+ redraw=true;requestFrame();
+}
+function project(x,z,y){return [ox+(x*ca-z*sa)*scale,oy+((x*sa+z*ca)*elev-y*up)*scale]}
+function poly(points,color,seam=0){
+ ctx.beginPath();ctx.moveTo(points[0][0],points[0][1]);
+ for(let i=1;i<points.length;i++)ctx.lineTo(points[i][0],points[i][1]);
+ ctx.closePath();ctx.fillStyle=color;ctx.fill();
+ if(seam){ctx.lineWidth=seam;ctx.strokeStyle=color;ctx.stroke()}
+}
+function box(x,z,b,h,w,d,top,left,right){
+ if(flat===1){
+  const x0=Math.round(ox+(x-w/2)*scale),y0=Math.round(oy+(z-d/2)*scale);
+  ctx.fillStyle=top;ctx.fillRect(x0,y0,Math.round(ox+(x+w/2)*scale)-x0,Math.round(oy+(z+d/2)*scale)-y0);return;
+ }
+ const X=ox+(x*ca-z*sa)*scale,Y=oy+((x*sa+z*ca)*elev-(b+h)*up)*scale;
+ const a=ca*w*scale*.5,c=sa*d*scale*.5,e=sa*w*scale*elev*.5,f=ca*d*scale*elev*.5,dy=h*up*scale;
+ const A=[X-a+c,Y-e-f],B=[X+a+c,Y+e-f],C=[X+a-c,Y+e+f],D=[X-a-c,Y-e+f];
+ if(dy>.15){
+  poly([D,C,[C[0],C[1]+dy],[D[0],D[1]+dy]],left,.42);
+  poly([B,C,[C[0],C[1]+dy],[B[0],B[1]+dy]],right,.42);
+ }
+ poly([A,B,C,D],top,.55);
+}
+function tile(x,z,y,w,d,c){box(x,z,y,0,w,d,c,c,c)}
+function orb(X,Y,r,c){ctx.beginPath();ctx.arc(X,Y,r,0,TAU);ctx.fillStyle=c;ctx.fill()}
+function glow(x,y,r,c){const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,c);g.addColorStop(1,'#fff2ba00');orb(x,y,r,g)}
+function base(){
+ const m=lerp(1.13,4*cell,ramp(flat,.61,1)),size=25+2*m;
+ if(flat===1){tile(0,0,0,size,size,'#ffffff');return}
+ const [skin,side,ice]=colors.edge,faces=season==='winter';
+ const r=rng(520),half=size*.5;
+ ctx.save();ctx.globalAlpha=1-ramp(flat,.48,.96);
+ const corners=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>project(a*half,b*half,-1.12));
+ ctx.shadowColor='#20475b47';ctx.shadowOffsetY=scale*.62;ctx.shadowBlur=scale*1.28;poly(corners,'#667f87');ctx.restore();
+ box(0,0,-1.12,.68,size-.22,size-.22,ice,skin,side);
+ if(faces&&flat<.9){
+  const count=38,L=size/count;
+  for(let i=0;i<count;i++){
+   const t=-half+(i+.5)*L,c=mix(i%4===0?'#b84643':i%2===0?'#3e847b':'#fff8de',skin,retract);
+   box(t,half-.088,-.81,.24,L,.034,c,c,c);box(half-.088,t,-.81,.24,.034,L,c,c,c);
+  }
+ }
+ box(0,0,-.49,.49,size,size,mix(colors.ground[0],'#ffffff',tone),ice,skin);
+ if(flat<.98){
+  ctx.save();ctx.globalAlpha=1-retract;
+  for(let i=0;i<250;i++){
+   const x=(i%16-7.5)*1.61,z=(Math.floor(i/16)-7.5)*1.61;
+   if(r()<.65)tile(x,z,.004,1.592,1.592,pick(colors.ground,r));
+  }
+  const [x0,y0]=project(-.75,-.4,.02);
+  ctx.translate(x0,y0);ctx.scale(1,elev);
+  const g=ctx.createRadialGradient(0,0,0,0,0,scale*11.2);g.addColorStop(0,'#40586261');g.addColorStop(.26,'#40586243');g.addColorStop(.78,'#40586218');g.addColorStop(1,'#40586200');orb(0,0,scale*11.2,g);
+  ctx.restore();
+ }
+}
+function gift(o){
+ const {x,z,index}=o,[wrap,ink,ribbon]=wrapping[index];
+ const w=lerp(Math.max(o.w,2.6),o.w,flat),h=w*.78,r=Math.max(w*.169,.1);
+ const full=mix(wrap,ink,tone),gold=mix(ribbon,mix(ink,'#dfae51',.34),tone),lid=mix(mix(wrap,'#ffffff',.17),ink,tone);
+ if(flat<1){
+  box(x,z,0,h*.81,w*.94,w*.94,full,mix(full,'#1e1426',.12),mix(full,'#1e1426',.32));
+  box(x,z+w*.47,.02,h*.8,r,.032,gold,gold,gold);box(x+w*.47,z,.02,h*.8,.032,r,gold,gold,gold);
+ }
+ box(x,z,h*.8,h*.2,w,w,lid,full,mix(full,'#351f2f',.2));
+ tile(x,z,h+.012,r,w,gold);tile(x,z,h+.013,w,r,gold);
+ if(flat>.9)return;
+ const [X,Y]=project(x,z,h+.035),L=w*scale*(.94-retract*.94);
+ ctx.save();ctx.strokeStyle=ribbon;ctx.lineWidth=L*.068;ctx.lineCap='round';
+ for(const sign of [-1,1]){ctx.beginPath();ctx.moveTo(X,Y);ctx.bezierCurveTo(X+sign*L*.42,Y-L*.04,X+sign*L*.2,Y-L*.47,X,Y);ctx.stroke()}
+ orb(X,Y,L*.075,'#ffca55');ctx.restore();
+}
+function paint(o){
+ if(o.extra&&solid===0)return;
+ if(o.k==='gift'){gift(o);return}
+ const [X,Y]=o.snap?project(lerp(o.x,o.snap.x,retract),lerp(o.z,o.snap.z,retract),o.b):o.k?project(o.x,o.z,o.b):[0,0];
+ const R=(o.snap?lerp(o.w,cell*.35,retract):o.w)*scale*(o.extra?solid:1);
+ if(o.k==='ball'){
+  const tint=mix(o.color,o.ink,tone),glint=mix('#fff7cb','#b35e38',tone);
+  const g=ctx.createRadialGradient(X-R*.37,Y-R*.35,R*.04,X,Y,R);g.addColorStop(0,glint);g.addColorStop(.24,mix(tint,'#ffffff',.18*(1-tone)));g.addColorStop(.55,tint);g.addColorStop(1,mix(tint,'#4c1720',.4));
+  ctx.fillStyle=mix('#daa037',o.ink,tone);ctx.fillRect(X-R*.27,Y-R*1.2,R*.54,R*.54);orb(X,Y,R,g);orb(X-R*.33,Y-R*.38,R*.16,glint);return;
+ }
+ if(o.k==='lamp'){glow(X,Y,R*3.8,'#ffbf51b0');orb(X,Y,R,'#ffcd55');orb(X,Y,R*.63,'#fffde1');return}
+ if(o.k==='flower'){
+  for(let j=0;j<5;j++)orb(X+Math.cos(j*TAU/5)*R*.75,Y+Math.sin(j*TAU/5)*R*.75,R*.54,o.color);
+  orb(X,Y,R*.49,'#ffba36');return;
+ }
+ const k=o.extra?solid:1,t=o.extra?o.top:mix(o.top,o.ink,tone);
+ box(o.x,o.z,o.b,o.h*k,o.w*k,o.d*k,t,o.l,o.r);
+}
+function star(){
+ if(!starAnchor)return;
+ const k=ramp(flat,.52,1),[x,y]=project(starAnchor.x*k,starAnchor.z*k,26.33);
+ const radius=scale*lerp(1.9,cell*.43,k),pts=[];
+ if(k<.85)glow(x,y,radius*1.85,'#ffce46a3');
+ for(let j=0;j<10;j++){
+  const a=j*TAU/10-Math.PI*.5,r=radius*(j%2?.49:1);
+  pts.push([x+r*Math.cos(a),y+r*Math.sin(a)]);
+ }
+ poly(pts.map(([a,b])=>[a+radius*.079,b+radius*.13]),mix('#cc7212','#634319',tone));
+ const facets=['#ffec82','#ffc225','#ffdf44','#f49713','#ffce26','#fff298','#f8aa0f','#ffd343','#fff398','#ffc322'];
+ for(let j=0;j<10;j++)poly([[x,y],pts[j],pts[(j+1)%10]],mix(facets[j],j%2?'#96540d':'#bb6808',tone),.5);
+}
+function draw(k){
+ flat=k;retract=ramp(k,.36,.94);solid=1-retract;tone=ramp(k,.53,.96);
+ const yaw=Math.PI*.25*(1-k),theta=lerp(.515,Math.PI*.5,k);
+ sa=Math.sin(yaw);ca=Math.cos(yaw);elev=Math.sin(theta);up=Math.cos(theta);
+ const zoom3=Math.min(W*.955/38.8,H*.955/36.3),step=Math.min(W*.934,H*.982)/(n+8);
+ const zoomQ=(step>=4?Math.floor(step):step)/cell;
+ scale=lerp(zoom3,zoomQ,ramp(k,.48,1));
+ const board=(12.5+lerp(1.13,4*cell,ramp(k,.61,1)))*(sa+ca),bottom=board*elev+1.12*up;
+ const treetop=season==='winter'?26.33*up+2:Math.max(21.7*up+6.1,15.4*up+6.05*elev+7);
+ const peak=Math.max(treetop,board*elev);
+ scale=Math.min(scale,H*.988/(bottom+peak),W*.99/(board*2));
+ ox=W/2;oy=H/2+scale*(peak-bottom)*.5;
+ if(k===1){ox=Math.round(ox-12.5*scale)+12.5*scale;oy=Math.round(oy-12.5*scale)+12.5*scale}
+ ctx.clearRect(0,0,W,H);ctx.lineJoin='round';base();
+ for(const group of [ground,items]){
+  if(k!==1){
+   for(const o of group)o.key=o.x*sa+o.z*ca+(o.b+(o.h||0)*.47)*.43;
+   group.sort((a,b)=>a.key-b.key);
+  }
+  for(const o of group)if(!o.snap||k<.9)paint(o);
+ }
+ if(season==='winter'){
+  if(k>=.9)for(const o of items)if(o.snap)paint(o);
+  star();
+ }
+ const qr=k===1,pressed=String(qr);
+ if(scene.getAttribute('aria-pressed')!==pressed){
+  scene.setAttribute('aria-pressed',pressed);scene.setAttribute('aria-label',qr?'立起小树':'俯看二维码');
+  hint.textContent=qr?'再点一下，立起小树（或按空格）':'点一下树，看看它的二维码（或按空格）';
+ }
+ root.dataset.view=qr?'qr':k===0?'tree':'moving';
+}
+const particles=(()=>{const r=rng(1316);return Array.from({length:90},()=>[r(),r(),r(),r(),r()])})();
+let snowy=false;
+function flurry(ms){
+ const show=season==='winter'&&progress<.88;
+ if(!show&&!snowy)return;
+ const w=snow.width,h=snow.height;snowy=show;
+ flakes.clearRect(0,0,w,h);if(!show)return;
+ const unit=Math.min(w,h)/970,seconds=ms/1000;
+ flakes.globalAlpha=.82*(1-ramp(progress,.04,.87));
+ for(const [a,b,c,d,f] of particles){
+  const X=w*a+unit*16*Math.sin(c*40+seconds*.51),Y=h*((b+seconds*(.016+f*.025))%1),R=unit*(1.35+3.35*d);
+  flakes.fillStyle=c<.18?'#b8cdd775':'#ffffff';flakes.beginPath();flakes.arc(X,Y,R,0,TAU);flakes.fill();
+  if(f<.11){flakes.fillRect(X-R*.24,Y-R*2.25,R*.48,R*4.5);flakes.fillRect(X-R*2.25,Y-R*.24,R*4.5,R*.48)}
+ }
+}
+// Four complete breaths. The 850 ms at the end of each keeps the standing tree visible before the cut.
+function sample(ms){
+ let t=((ms%12000)+12000)%12000;
+ for(const s of ['winter','autumn','summer','spring']){
+  const hold=s==='summer'?900:500,len=2400+hold;
+  if(t>=len){t-=len;continue}
+  choose(s);
+  if(t<900)return 0;
+  if(t<1250)return ease((t-900)/350);
+  if(t<1250+hold)return 1;
+  if(t<1550+hold)return 1-ease((t-1250-hold)/300);
+  return 0;
+ }
+ return 0;
+}
+function requestFrame(){if(!scheduled){scheduled=true;requestAnimationFrame(frame)}}
+function frame(now){
+ scheduled=false;if(epoch===null)epoch=now;
+ let k=progress,ms=manualAt===null?now-epoch:manualAt;
+ if(demo||manualAt!==null)k=sample(ms);
+ else if(transition){
+  const t=clamp((now-transition.at)/transition.duration);
+  k=t===1?transition.to:lerp(transition.from,transition.to,ease(t));if(t===1)transition=null;
+ }
+ if(k!==progress||redraw){progress=k;draw(k);redraw=false}
+ if(manualAt!==null||!reduce.matches||lastTime===0||progress>0||season!=='winter')flurry(ms);
+ lastTime=now;
+ if(manualAt===null&&(demo||transition||(season==='winter'&&progress<.88&&!reduce.matches)))requestFrame();
+}
+function stopDemo(){demo=false;manualAt=null}
+function tip(){
+ stopDemo();const to=transition?1-transition.to:progress<.5?1:0;
+ if(reduce.matches){progress=to;transition=null;redraw=true}
+ else transition={from:progress,to,at:performance.now(),duration:(to?350:300)*Math.abs(to-progress)||1};
+ requestFrame();
+}
+function endDemoOnInput(){
+ if(demo||manualAt!==null){stopDemo();progress=progress>=.5?1:0;redraw=true;requestFrame()}
+}
+scene.addEventListener('click',tip);
+window.addEventListener('keydown',e=>{
+ if(e.code!=='Space'||e.target===input||e.isComposing||e.ctrlKey||e.altKey||e.metaKey)return;
+ e.preventDefault();if(!e.repeat)tip();
+});
+for(const b of buttons)b.addEventListener('click',()=>{endDemoOnInput();choose(b.dataset.s);requestFrame()});
+input.addEventListener('focus',endDemoOnInput);
+$('edit').addEventListener('submit',e=>{e.preventDefault();endDemoOnInput();if(regenerate(input.value)){input.blur();tell('二维码已更新')}});
+$('copy').addEventListener('click',async()=>{
+ endDemoOnInput();if(input.value.trim()!==currentURL&&!regenerate(input.value))return;
+ try{await navigator.clipboard.writeText(currentURL);tell('链接已复制')}
+ catch{input.focus();input.select();try{if(document.execCommand('copy')){tell('链接已复制');input.blur();return}}catch{}tell('已选中链接，请手动复制')}
+});
+// A deterministic clock for local screen capture; it neither reads nor writes any external state.
+window.renderAt=ms=>{
+ if(!Number.isFinite(ms))return;
+ manualAt=ms;demo=false;transition=null;progress=sample(ms);draw(progress);flurry(ms);redraw=false;
+};
+window.playDemo=()=>{manualAt=null;transition=null;epoch=null;demo=true;requestFrame()};
+new ResizeObserver(resize).observe(scene);window.addEventListener('resize',resize);
+if(!regenerate(params.get('u')||home.href)){
+ if(!regenerate(home.href))regenerate(home.origin+'/');
+}
+resize();
+})();
+</script>
+</body>
+</html>
